@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>CipherDuel — Mobile UI Prototype</title>
+<link rel="stylesheet" href="../client/src/styles.css">
+<style>body{display:flex;justify-content:center}.proto-nav{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9;display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px}.proto-nav button{border:0;background:transparent;color:var(--ink-muted);padding:8px 10px;border-radius:999px;font:600 12px var(--font-sans)}.proto-nav button.on{background:var(--accent);color:var(--accent-ink)}.screen{display:none;flex-direction:column;gap:16px;flex:1;min-height:0}.screen.on{display:flex}.thumb-zone{margin-top:auto;display:flex;flex-direction:column;gap:8px}.kbd-hint{font-size:12px;color:var(--ink-dim);text-align:center}.digits-preview{display:flex;gap:8px;justify-content:center}.reveal{display:grid;grid-template-columns:1fr 1fr;gap:8px}</style></head>
+<body><main class="app-shell" id="app" data-theme="dark">
+
+<section class="screen on" data-s="home">
+ <div><h1 style="font-size:28px">Cipher<span style="color:var(--accent)">Duel</span></h1><p class="muted">Guess the hidden number. Outsmart your opponent.</p></div>
+ <span class="pill">● No Account • Ephemeral Rooms</span>
+ <div class="thumb-zone"><button class="btn btn-primary" style="min-height:60px;background:var(--accent);color:var(--accent-ink)" onclick="go('rules')">＋ Create Room</button>
+ <button class="btn" style="min-height:52px" onclick="document.getElementById('joinbox').style.display='flex'">Join Room</button>
+ <div id="joinbox" class="code-slots" style="display:none">
+   <input class="code-slot" maxlength="1"><input class="code-slot" maxlength="1"><input class="code-slot" maxlength="1"><input class="code-slot" maxlength="1"><input class="code-slot" maxlength="1"><input class="code-slot" maxlength="1">
+ </div><p class="kbd-hint">Enter / paste 6-character room code</p></div>
+</section>
+
+<section class="screen" data-s="rules"><h2>Room Rules</h2><div class="card stack-md">
+ <div><p class="muted">Digit count</p><div class="segmented" id="dcseg"><button class="seg-btn">3</button><button class="seg-btn active">4</button><button class="seg-btn">5</button><button class="seg-btn">6</button></div>
+ <div class="digits-preview mono" id="dcprev" style="margin-top:12px;font-size:22px"></div></div>
+ <div class="row-between"><span>Allow duplicate digits</span><button class="toggle" role="switch" aria-checked="true" onclick="flip(this)"></button></div>
+ <div class="row-between"><span>Allow leading zero</span><button class="toggle" role="switch" aria-checked="false" onclick="flip(this)"></button></div>
+ <div><p class="muted">Feedback</p><div class="segmented" id="fbseg"><button class="seg-btn active">Exact + Misplaced</button><button class="seg-btn">Exact Only</button></div></div>
+ <div><p class="muted">Turn timer</p><div class="segmented"><button class="seg-btn active">Off</button><button class="seg-btn">30s</button><button class="seg-btn">60s</button></div></div>
+</div><div class="thumb-zone"><button class="btn btn-primary" style="background:var(--accent);color:var(--accent-ink);min-height:56px" onclick="go('lobby')">Generate Room Code →</button></div></section>
+
+<section class="screen" data-s="lobby">
+ <div class="card stack-sm"><p class="muted">Share this code</p><div class="row-between"><span class="mono" style="font-size:28px;font-weight:700;letter-spacing:.15em">K7PX4Q</span><button class="btn btn-sm" onclick="navigator.clipboard?.writeText('K7PX4Q');this.textContent='Copied ✓'">⧉ Copy</button></div>
+ <p class="muted"><span class="dot" style="color:var(--emerald);display:inline-block"></span> Player B connected</p></div>
+ <div class="card stack-md"><div class="row-between"><h3>Your secret</h3><button class="btn btn-sm" onclick="eye(this)">👁</button></div>
+ <div class="digit-slots mono" id="secretSlots"></div>
+ <div class="row-between"><span class="pill pill-emerald">✓ You: Locked</span><span class="pill pill-amber">◌ Opponent: Choosing…</span></div></div>
+ <div class="thumb-zone"><div id="kp1"></div><button class="btn btn-primary" style="background:var(--accent);color:var(--accent-ink);min-height:52px" onclick="go('game')">🔒 Lock Secret</button></div>
+</section>
+
+<section class="screen" data-s="game">
+ <div class="row-between"><span class="mono muted">ROUND 04</span><span class="pill mono">Your Secret: ••••</span><span class="mono" style="color:var(--amber)">⏱ 23s</span></div>
+ <div class="turn-banner mine" id="turnBanner"><span>YOUR TURN</span><span class="dot"></span></div>
+ <div class="history-scroll" id="history"></div>
+ <div class="thumb-zone"><div class="scratchpad" id="scratch" aria-label="Digit scratchpad"></div>
+ <div class="digit-slots mono" id="guessSlots" style="margin:8px 0"></div><div id="kp2"></div>
+ <button class="btn btn-primary" style="background:var(--accent);color:var(--accent-ink);min-height:52px" onclick="submitGuess()">Submit Guess →</button></div>
+</section>
+
+<section class="screen" data-s="finish" style="text-align:center">
+ <div style="font-size:44px">🏆</div><h2>Victory!</h2><p class="muted">You cracked it in 6 rounds.</p>
+ <div class="reveal"><div class="card"><p class="muted">Your Secret</p><p class="mono" style="font-size:24px;font-weight:700">4819</p></div><div class="card"><p class="muted">Opponent's</p><p class="mono" style="font-size:24px;font-weight:700">4271</p></div></div>
+ <div class="error-banner" style="color:var(--crimson);font-weight:600">🧹 Match complete — all room data &amp; secrets permanently erased.</div>
+ <div class="thumb-zone"><button class="btn btn-primary" style="background:var(--accent);color:var(--accent-ink);min-height:56px" onclick="go('rules')">Play Again (New Room)</button><button class="btn" onclick="go('home')">Home</button></div>
+</section>
+</main>
+<nav class="proto-nav" id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const names={home:'Home',rules:'Rules',lobby:'Secret',game:'Play',finish:'Finish'};
+$('#nav').innerHTML=Object.entries(names).map(([k,v])=>`<button data-g="${k}" onclick="go('${k}')">${v}</button>`).join('')+'<button onclick="document.getElementById(\'app\').dataset.theme=document.getElementById(\'app\').dataset.theme===\'dark\'?\'light\':\'dark\'">◐</button>';
+function go(s){$$('.screen').forEach(x=>x.classList.toggle('on',x.dataset.s===s));$$('#nav button[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===s));}
+function flip(t){t.setAttribute('aria-checked',t.getAttribute('aria-checked')!=='true')}
+function seg(id){$(id).addEventListener('click',e=>{if(e.target.classList.contains('seg-btn')){[...$(id).children].forEach(b=>b.classList.toggle('active',b===e.target));dc()}})}
+seg('#dcseg');seg('#fbseg');
+function dc(){const n=+$('#dcseg .seg-btn.active')?.textContent||4;$('#dcprev').innerHTML=Array.from({length:n},()=>'<span class="digit-slot" style="width:40px;height:48px">·</span>').join('')}
+let secret='4819',buf='',masked=true;
+function slots(el,val,n){$(el).innerHTML=Array.from({length:n||4},(_,i)=>`<div class="digit-slot ${val[i]?'filled':''}">${val[i]??'·'}</div>`).join('')}
+function keypad(el,onKey){$(el).innerHTML=`<div class="keypad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'C'].map(k=>`<button class="key-btn" data-k="${k}">${k}</button>`).join('')}</div>`;$(el).onclick=e=>{const k=e.target.dataset.k;if(k)onKey(k)}}
+keypad('#kp1',k=>{if(k==='⌫')secret=secret.slice(0,-1);else if(k!=='C'&&secret.length<4)secret+=k;draw()});
+keypad('#kp2',k=>{if(k==='⌫')buf=buf.slice(0,-1);else if(k==='C')buf='';else if(buf.length<4)buf+=k;slots('#guessSlots',buf)});
+function draw(){slots('#secretSlots',masked?'•'.repeat(secret.length):secret)}
+function eye(b){masked=!masked;b.textContent=masked?'👁':'🙈';draw()}
+$('#scratch').innerHTML=Array.from({length:10},(_,i)=>`<button class="scratch-key" data-mark="neutral">${i}</button>`).join('');
+$('#scratch').onclick=e=>{const b=e.target.closest('button');if(!b)return;const order=['neutral','possible','eliminated'];b.dataset.mark=order[(order.indexOf(b.dataset.mark)+1)%3];b.title=b.dataset.mark};
+const hist=[['R01','6183',0,2],['R02','4826',2,1],['R03','4901',1,1]];
+function drawHist(){$('#history').innerHTML=hist.map(([r,g,e,m])=>`<div class="history-row mine"><span class="mono muted">${r}</span><span class="mono" style="font-weight:700">${g}</span><span class="row-gap">${e?`<span class="badge badge-exact">✓ ${e} Exact</span>`:''}${m?`<span class="badge badge-misplaced">⇄ ${m} Misplaced</span>`:''}</span></div>`).join('')}
+function submitGuess(){if(buf.length<4){$('#guessSlots').classList.add('shake');setTimeout(()=>$('#guessSlots').classList.remove('shake'),500);return}
+ const s='4271';let e=0;[...buf].forEach((d,i)=>e+=d===s[i]);const m=[...buf].filter(d=>s.includes(d)).length-e;
+ hist.push(['R0'+(hist.length+1),buf,e,m]);buf='';slots('#guessSlots','');drawHist();
+ $('#history').scrollTop=1e9;
+ if(e===4)setTimeout(()=>go('finish'),600);}
+$$('.code-slot').forEach((inp,i,arr)=>{inp.oninput=()=>{inp.value=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(inp.value&&arr[i+1])arr[i+1].focus()};inp.onpaste=e=>{e.preventDefault();const t=(e.clipboardData.getData('text')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);arr.forEach((a,j)=>a.value=t[j]||'');arr[Math.min(t.length,5)].focus()}});
+dc();draw();drawHist();go('home');
+</script></body></html>

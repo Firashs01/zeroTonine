@@ -1,0 +1,11 @@
+name = "cipherduel-worker"
+main = "src/index.ts"
+compatibility_date = "2026-04-01"
+
+[[durable_objects.bindings]]
+name = "GAME_ROOMS"
+class_name = "GameRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameRoom"]

@@ -1,0 +1,13 @@
+{
+  "name": "cipherduel",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev:worker": "wrangler dev --local --port 8787 -c worker/wrangler.toml",
+    "deploy:worker": "wrangler deploy -c worker/wrangler.toml",
+    "dev:client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build",
+    "test:core": "cargo test -p game-core",
+    "test:e2e": "node worker/e2e-test.mjs"
+  }
+}
